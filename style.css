@@ -1,0 +1,422 @@
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600&display=swap');
+
+:root {
+    /* Day Colors */
+    --sky-day: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 100%);
+    --sun-color: #FFDF00;
+    --grass-day: linear-gradient(180deg, #6FC276 0%, #4CAF50 100%);
+    --mountain-day: #78909c;
+    --river-day: linear-gradient(180deg, #4DD0E1 0%, #00BCD4 100%);
+    
+    /* Night Colors */
+    --sky-night: linear-gradient(180deg, #0B1021 0%, #1B2735 100%);
+    --moon-color: #E2E8F0;
+    --grass-night: linear-gradient(180deg, #1C2E25 0%, #111C16 100%);
+    --mountain-night: #2C3E50;
+    --river-night: linear-gradient(180deg, #1A365D 0%, #0F172A 100%);
+
+    /* UI Colors */
+    --glass-bg: rgba(255, 255, 255, 0.15);
+    --glass-border: rgba(255, 255, 255, 0.3);
+    
+    --transition-slow: 4s ease-in-out;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Quicksand', sans-serif;
+    user-select: none;
+}
+
+body, html {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #000;
+    color: #fff;
+}
+
+/* Helpers */
+.hidden { opacity: 0; pointer-events: none; }
+.active { opacity: 1; pointer-events: auto; }
+
+/* Start Gate */
+#start-gate {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #050505;
+    z-index: 1000;
+    transition: opacity 1s;
+}
+
+.glass-btn {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(10px);
+    padding: 15px 30px;
+    border-radius: 30px;
+    color: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    margin: 10px;
+    pointer-events: auto; /* Ensure clickable */
+}
+
+.glass-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+}
+
+/* Loader */
+#loader {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, #1a1a2e 0%, #0f0f1a 100%);
+    z-index: 10; /* Fixed: lowered z-index so Lumi and UI render above it */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 2s;
+}
+.loader-glow {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: #00e5ff;
+    filter: blur(50px);
+    animation: pulse 2s infinite alternate;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 0.5; }
+    100% { transform: scale(1.5); opacity: 1; }
+}
+
+/* World Setup */
+#world {
+    position: absolute;
+    inset: 0;
+    transition: opacity 3s, transform var(--transition-slow);
+    z-index: 1; /* Lowest level */
+}
+
+canvas#particle-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+}
+
+/* Scenery Elements */
+.sky {
+    position: absolute;
+    inset: 0;
+    background: var(--sky-night);
+    transition: background var(--transition-slow);
+    z-index: 1;
+}
+
+.sun-moon {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--moon-color);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, 100vh);
+    box-shadow: 0 0 50px var(--moon-color);
+    transition: all var(--transition-slow);
+    z-index: 2;
+}
+
+/* Mountains */
+.mountains {
+    position: absolute;
+    bottom: 30%;
+    width: 100%;
+    height: 40%;
+    z-index: 3;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    transform: translateY(100%);
+    transition: transform 5s ease-out;
+}
+.mountain {
+    width: 0;
+    height: 0;
+    border-left: 20vw solid transparent;
+    border-right: 20vw solid transparent;
+    border-bottom: 40vh solid var(--mountain-night);
+    position: relative;
+    transition: border-bottom-color var(--transition-slow);
+}
+.mountain::after { 
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -5vw;
+    border-left: 5vw solid transparent;
+    border-right: 5vw solid transparent;
+    border-bottom: 10vh solid rgba(255,255,255,0.8);
+}
+.m1 { transform: scale(1.2) translateX(-10vw); }
+.m3 { transform: scale(0.9) translateX(10vw); }
+
+/* Ground & River */
+.scenery-base {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 35%;
+    z-index: 4;
+    transform: translateY(100%);
+    transition: transform 4s ease-out 1s;
+}
+.grassland {
+    position: absolute;
+    inset: 0;
+    background: var(--grass-night);
+    transition: background var(--transition-slow);
+    clip-path: polygon(0 20%, 100% 0, 100% 100%, 0 100%);
+}
+.river {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: var(--river-night);
+    clip-path: polygon(40% 0, 60% 0, 80% 100%, 20% 100%);
+    transition: background var(--transition-slow);
+    overflow: hidden;
+    z-index: 5;
+}
+.water-ripple {
+    width: 200%;
+    height: 100%;
+    background: repeating-linear-gradient(90deg, transparent, rgba(255,255,255,0.1) 50%, transparent 100%);
+    background-size: 50px 100%;
+    animation: flow 4s linear infinite;
+}
+
+@keyframes flow {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50px); }
+}
+
+/* Day Mode Classes */
+body.day .sky { background: var(--sky-day); }
+body.day .sun-moon { 
+    background: var(--sun-color); 
+    box-shadow: 0 0 100px var(--sun-color), 0 0 200px rgba(255,223,0,0.5); 
+}
+body.day .mountain { border-bottom-color: var(--mountain-day); }
+body.day .grassland { background: var(--grass-day); }
+body.day .river { background: var(--river-day); }
+
+/* Lumi Character (CSS Art) */
+#lumi {
+    position: absolute;
+    bottom: 15%;
+    left: -100px; /* Start off screen */
+    width: 80px;
+    height: 120px;
+    z-index: 150; /* Fixed: High z-index to appear over background */
+    transition: transform 2s ease, left 3s ease-in-out, bottom 2s ease;
+    animation: float-idle 3s ease-in-out infinite;
+}
+
+.lumi-head {
+    width: 60px;
+    height: 60px;
+    background: #ffe082;
+    border-radius: 50%;
+    position: absolute;
+    top: 15px;
+    left: 10px;
+    box-shadow: 0 0 25px rgba(255, 224, 130, 0.6);
+    z-index: 3;
+}
+.lumi-eyes {
+    display: flex;
+    justify-content: space-between;
+    width: 26px;
+    margin: 25px auto 0;
+}
+.eye {
+    width: 8px;
+    height: 8px;
+    background: #00e5ff;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #00e5ff;
+    animation: blink 4s infinite;
+}
+.lumi-smile {
+    width: 12px;
+    height: 6px;
+    border-bottom: 2px solid #bcaaa4;
+    border-radius: 50%;
+    margin: 5px auto;
+}
+.lumi-hat {
+    width: 24px;
+    height: 24px;
+    background: #81c784;
+    border-radius: 50% 50% 50% 0;
+    position: absolute;
+    top: -2px;
+    left: 28px;
+    transform: rotate(-45deg);
+    z-index: 4;
+}
+.lumi-hoodie {
+    width: 50px;
+    height: 45px;
+    background: #fbc02d;
+    border-radius: 20px 20px 10px 10px;
+    position: absolute;
+    top: 60px;
+    left: 15px;
+    z-index: 2;
+}
+.lumi-arm {
+    width: 14px;
+    height: 35px;
+    background: #fbc02d;
+    border-radius: 10px;
+    position: absolute;
+    top: 65px;
+    transform-origin: top center;
+    transition: transform 0.5s;
+    z-index: 4;
+}
+.lumi-arm.left { left: 5px; transform: rotate(15deg); }
+.lumi-arm.right { right: 5px; transform: rotate(-15deg); }
+.lumi-wand {
+    width: 4px;
+    height: 45px;
+    background: #795548;
+    position: absolute;
+    bottom: -10px;
+    left: 5px;
+    transform: rotate(30deg);
+}
+.wand-glow {
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    border-radius: 50%;
+    position: absolute;
+    top: -6px;
+    left: -4px;
+    box-shadow: 0 0 15px #fff, 0 0 30px #00e5ff;
+    animation: pulse-glow 2s infinite alternate;
+}
+.lumi-boots .boot {
+    width: 18px;
+    height: 14px;
+    background: #8d6e63;
+    border-radius: 10px 10px 5px 5px;
+    position: absolute;
+    bottom: 5px;
+    z-index: 1;
+}
+.boot.left { left: 20px; }
+.boot.right { right: 20px; }
+
+/* Lumi Animations */
+@keyframes blink {
+    0%, 90%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(0.1); }
+}
+@keyframes float-idle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+@keyframes pulse-glow {
+    from { transform: scale(0.8); opacity: 0.8; }
+    to { transform: scale(1.2); opacity: 1; }
+}
+
+.waving .lumi-arm.right { animation: wave 1.5s infinite; }
+@keyframes wave {
+    0%, 100% { transform: rotate(-15deg); }
+    50% { transform: rotate(-120deg); }
+}
+.wand-lift .lumi-arm.right { transform: rotate(-150deg) !important; }
+
+/* UI Layer */
+#ui-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 200; /* Fixed: Highest level to ensure interaction */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: 10vh;
+    transition: opacity 1s;
+    pointer-events: none; /* Let clicks pass through empty space */
+}
+
+#subtitle-box {
+    background: rgba(0, 0, 0, 0.25); /* Darker but highly transparent background */
+    border: 1px solid rgba(255, 255, 255, 0.15); /* Softer, thinner border */
+    backdrop-filter: blur(4px); /* Drastically reduced blur so Lumi's face stays clear */
+    padding: 15px 30px;
+    border-radius: 20px;
+    max-width: 80%;
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    margin-bottom: 20px;
+    pointer-events: auto;
+}
+.cursor { animation: blink-cursor 1s infinite; }
+@keyframes blink-cursor { 0%,100%{opacity:1;} 50%{opacity:0;} }
+
+#options-container {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+    pointer-events: auto; /* Ensure buttons are clickable */
+}
+
+.controls {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    pointer-events: auto;
+}
+
+#btn-mute {
+    background: var(--glass-bg);
+    border: none;
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    backdrop-filter: blur(5px);
+    color: white;
+}
+
+/* Cinematic Utilities */
+.zoom-in { transform: scale(1.1) translateY(5%); }
+.magic-flash { animation: flash 2s ease-out forwards; }
+@keyframes flash {
+    0% { filter: brightness(1); }
+    50% { filter: brightness(5) drop-shadow(0 0 50px #fff); }
+    100% { filter: brightness(1); }
+}

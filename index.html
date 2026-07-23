@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lumi's Magical World</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Start Gate (To unlock Audio API & Fullscreen) -->
+    <div id="start-gate">
+        <button id="btn-enter" class="glass-btn">✨ Enter the Magic ✨</button>
+    </div>
+
+    <!-- Intro Loader (Dark Space) -->
+    <div id="loader" class="hidden">
+        <div class="stars"></div>
+        <div class="loader-glow"></div>
+    </div>
+
+    <!-- Main World Scenery -->
+    <div id="world" class="hidden">
+        <canvas id="particle-canvas"></canvas>
+        
+        <div class="sky"></div>
+        <div class="sun-moon"></div>
+        <div class="clouds">
+            <div class="cloud cloud-1"></div>
+            <div class="cloud cloud-2"></div>
+            <div class="cloud cloud-3"></div>
+        </div>
+        
+        <div class="mountains">
+            <div class="mountain m1"></div>
+            <div class="mountain m2"></div>
+            <div class="mountain m3"></div>
+        </div>
+
+        <div class="scenery-base">
+            <div class="river">
+                <div class="water-ripple"></div>
+            </div>
+            <div class="grassland"></div>
+            <div class="trees">
+                <div class="tree t1"></div>
+                <div class="tree t2"></div>
+                <div class="tree t3"></div>
+            </div>
+        </div>
+        
+        <!-- Dinner Scene overlay (Hidden initially) -->
+        <div id="cafe-scene" class="hidden">
+            <div class="lantern l1"></div>
+            <div class="lantern l2"></div>
+            <div class="table">
+                <div class="candle"></div>
+                <div id="food-plate"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lumi Mascot (CSS Art) -->
+    <div id="lumi" class="hidden">
+        <div class="lumi-hat"></div>
+        <div class="lumi-head">
+            <div class="lumi-eyes">
+                <div class="eye left"></div>
+                <div class="eye right"></div>
+            </div>
+            <div class="lumi-smile"></div>
+        </div>
+        <div class="lumi-hoodie"></div>
+        <div class="lumi-backpack"></div>
+        <div class="lumi-arm left"></div>
+        <div class="lumi-arm right">
+            <div class="lumi-wand">
+                <div class="wand-glow"></div>
+            </div>
+        </div>
+        <div class="lumi-boots">
+            <div class="boot left"></div>
+            <div class="boot right"></div>
+        </div>
+        <div class="lumi-aura"></div>
+    </div>
+
+    <!-- UI Layer (Subtitles & Buttons) -->
+    <div id="ui-layer" class="hidden">
+        <div class="controls">
+            <button id="btn-mute">🔊</button>
+        </div>
+        <div id="subtitle-box" class="glass-panel">
+            <span id="subtitle-text"></span>
+            <span class="cursor">|</span>
+        </div>
+        
+        <div id="options-container"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
